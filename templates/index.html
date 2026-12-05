@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartAI - Personal AI Assistant</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="chat-container">
+
+        <!-- Header -->
+        <header>
+            <h1>🤖 SmartAI</h1>
+            <p>Your Personal AI Assistant</p>
+        </header>
+
+        <!-- Chat Messages -->
+        <div id="chat-box">
+
+            <div class="bot-message">
+                <strong>SmartAI:</strong>
+                Hello! Welcome to SmartAI. How can I help you today?
+            </div>
+
+        </div>
+
+        <!-- Message Input -->
+        <div class="input-area">
+
+            <input
+                type="text"
+                id="user-input"
+                placeholder="Ask me anything..."
+                autocomplete="off"
+            >
+
+            <button onclick="sendMessage()">Send</button>
+
+        </div>
+
+        <footer>
+            Powered by SmartAI | AI Personal Assistant
+        </footer>
+
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+
+        function sendMessage() {
+
+            let input = document.getElementById("user-input");
+            let message = input.value.trim();
+
+            if (message === "") {
+                return;
+            }
+
+            let chatBox = document.getElementById("chat-box");
+
+            // Display user message
+            let userDiv = document.createElement("div");
+            userDiv.className = "user-message";
+            userDiv.textContent = "You: " + message;
+
+            chatBox.appendChild(userDiv);
+
+            input.value = "";
+
+            // Send message to Flask
+            fetch("/get?msg=" + encodeURIComponent(message))
+
+                .then(response => response.json())
+
+                .then(data => {
+
+                    // Display chatbot response
+                    let botDiv = document.createElement("div");
+                    botDiv.className = "bot-message";
+                    botDiv.textContent = "SmartAI: " + data.response;
+
+                    chatBox.appendChild(botDiv);
+
+                    chatBox.scrollTop = chatBox.scrollHeight;
+
+                })
+
+                .catch(error => {
+                    console.error("Error:", error);
+                    let errorDiv = document.createElement("div");
+                    errorDiv.className = "bot-message";
+                    errorDiv.textContent = "SmartAI: Sorry, something went wrong.";
+                    chatBox.appendChild(errorDiv);
+                });
+
+        }
+
+        // Send message using Enter key
+        document.getElementById("user-input")
+            .addEventListener("keypress", function(event) {
+
+                if (event.key === "Enter") {
+                    sendMessage();
+                }
+
+            });
+
+    </script>
+
+</body>
+</html>
